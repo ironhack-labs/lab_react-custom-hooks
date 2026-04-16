@@ -16,7 +16,7 @@ export function useFetch(url) {
         setData(response.data);      // array ya viene de la API
         setError(null);
       } catch (err) {
-        if (axios.isCancel(err)) {
+        if (err.name === 'CanceledError') {
           console.log("Request canceled:", err.message);
           return;
         }
