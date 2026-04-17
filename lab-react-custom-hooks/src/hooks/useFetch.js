@@ -1,36 +1,29 @@
+// src/hooks/useFetch.js
 import { useState, useEffect } from "react";
 import axios from "axios";
 
 export function useFetch(url) {
-  const [responseData, setResponseData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(null);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function fetchFromApi() {
-      setIsLoading(true);
-
+    const fetchData = async () => {
       try {
-        const result = await axios.get(url);
-
-        setResponseData(result.data);
-        setHasError(null);
-      } catch (error) {
-        console.log("Error", error);
-
-        setHasError(error);
-        setResponseData(null);
+        setLoading(true);
+        const response = await axios.get(url);
+        setData(response.data);
+        setError(null);
+      } catch (err) {
+        setError(err);
+        setData(null);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      setIsLoading(false);
-    }
+    fetchData();
+  }, [url]); // Re-run the effect if the URL changes
 
-    fetchFromApi();
-  }, [url]);
-
-  return {
-    data: responseData,
-    loading: isLoading,
-    error: hasError,
-  };
+  return { data, loading, error };
 }
